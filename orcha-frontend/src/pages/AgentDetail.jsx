@@ -7,6 +7,7 @@ import { useFetch } from '../hooks/useFetch';
 import StatusBadge from '../components/StatusBadge';
 import Pagination from '../components/Pagination';
 import Modal from '../components/Modal';
+import AgentLiveChat from '../components/AgentLiveChat';
 
 function fmt(d) { return new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); }
 function fmtT(d) { return new Date(d).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); }
@@ -269,7 +270,7 @@ export default function AgentDetail() {
         </div>
 
         <div className="detail-header">
-          <div className="detail-avatar">🤖</div>
+          <div className="detail-avatar">{agent.name.split(' ').map(w => w[0]).join('').slice(0, 2)}</div>
           <div style={{ flex: 1 }}>
             <div className="detail-name">{agent.name}</div>
             <div className="detail-meta">
@@ -298,6 +299,8 @@ export default function AgentDetail() {
             </div>
           </div>
         </div>
+
+        <AgentLiveChat agent={agent} />
 
         <div style={{ display: 'flex', gap: 4, marginBottom: 16, flexWrap: 'wrap' }}>
           {TABS.map(t => (

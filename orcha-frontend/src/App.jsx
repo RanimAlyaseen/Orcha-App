@@ -28,6 +28,8 @@ import VerifyEmail from './pages/VerifyEmail';
 import AcceptInvitation from './pages/AcceptInvitation';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
+import ChatPage from './pages/ChatPage';
+import Conversations from './pages/Conversations';
 
 import Dashboard from './pages/Dashboard';
 import Agents from './pages/Agents';
@@ -93,6 +95,7 @@ export default function App() {
       <Route path="/accept-invitation" element={<AcceptInvitation />} />
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/terms"   element={<Terms />} />
+      <Route path="/chat/:agentId" element={<ChatPage />} />
 
       {/* ── Protected routes — redirect to /login if not authenticated ── */}
       {/* ProtectedRoute wraps AppShell so the sidebar only renders when logged in */}
@@ -108,6 +111,7 @@ export default function App() {
         <Route path="/profile"        element={<Profile />} />
         <Route path="/event-simulator" element={<EventSimulator />} />
         <Route path="/review-queue"   element={<ReviewQueue />} />
+        <Route path="/conversations"  element={<Conversations />} />
 
         {/* Admin panel — requires SYSTEM_ADMIN role (second ProtectedRoute check) */}
         <Route path="/admin" element={

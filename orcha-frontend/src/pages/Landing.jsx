@@ -403,32 +403,32 @@ export default function Landing() {
                 <em>fully under control.</em>
               </h1>
               <p className="lp-hero-p lp-hero-el" style={{ '--i': 2 }}>
-                Orcha connects to your existing AI agents via webhooks and gives your
-                team real-time visibility, a human-in-the-loop review queue, and a
-                complete audit trail — no infrastructure changes needed.
+                Orcha runs AI agents for your business, or connects the ones you
+                already have, and puts a person in the loop before anything sensitive
+                reaches a customer, with a complete audit trail of every reply.
               </p>
               <div className="lp-hero-acts lp-hero-el" style={{ '--i': 3 }}>
                 <Link to="/register" className="lp-btn lp-btn-accent lp-btn-lg">
                   Start for free — no card needed
                 </Link>
-                <Link to="/request-demo" className="lp-btn lp-btn-ghost lp-btn-lg">
-                  See a demo →
+                <Link to="/chat/featured" className="lp-btn lp-btn-ghost lp-btn-lg">
+                  Chat with a live agent →
                 </Link>
               </div>
               <div className="lp-hero-proof lp-hero-el" style={{ '--i': 4 }}>
                 <div className="lp-proof-item">
-                  <div className="lp-proof-val">4,200+</div>
-                  <div className="lp-proof-lbl">Agents connected</div>
+                  <div className="lp-proof-val">Gemini</div>
+                  <div className="lp-proof-lbl">Powered replies</div>
                 </div>
                 <div className="lp-proof-sep" />
                 <div className="lp-proof-item">
-                  <div className="lp-proof-val">Zero</div>
-                  <div className="lp-proof-lbl">Infrastructure changes</div>
+                  <div className="lp-proof-val">Human</div>
+                  <div className="lp-proof-lbl">Review before sending</div>
                 </div>
                 <div className="lp-proof-sep" />
                 <div className="lp-proof-item">
-                  <div className="lp-proof-val">99.9%</div>
-                  <div className="lp-proof-lbl">Uptime SLA</div>
+                  <div className="lp-proof-val">Live</div>
+                  <div className="lp-proof-lbl">Try the demo agent now</div>
                 </div>
               </div>
             </div>

@@ -21,6 +21,9 @@ datasource db {
 // TaskStatus: TODO | IN_PROGRESS | DONE | FAILED | PENDING_REVIEW
 // Priority: LOW | MEDIUM | HIGH | URGENT
 // CustomerStatus: LEAD | PROSPECT | ACTIVE | INACTIVE | CHURNED
+// ConversationStatus: OPEN | HANDED_OFF | CLOSED
+// MessageRole: CUSTOMER | AGENT | HUMAN
+// MessageStatus: DELIVERED | PENDING_REVIEW | REJECTED
 
 model User {
   id                 String    @id @default(uuid())
@@ -63,6 +66,7 @@ model Organization {
   auditLogs    AuditLog[]
   invitations  Invitation[]
   reviewItems  ReviewItem[]
+  conversations Conversation[]
 }
 
 model Membership {
@@ -105,6 +109,7 @@ model Agent {
   activityLogs ActivityLog[]
   agentEvents  AgentEvent[]
   reviewItems  ReviewItem[]
+  conversations Conversation[]
 }
 
 model AgentEvent {
@@ -134,12 +139,49 @@ model ReviewItem {
   originalOutput String?
   editedOutput   String?
   reviewNote     String?
+  flagReason     String?
+  conversationId String?
+  messageId      String?
   reviewedAt     DateTime?
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id])
   agent        Agent        @relation(fields: [agentId], references: [id])
+}
+
+// A live chat between a visitor and an agent (public chat link).
+model Conversation {
+  id             String   @id @default(uuid())
+  agentId        String
+  organizationId String
+  visitorName    String   @default("Website visitor")
+  visitorToken   String   @unique
+  channel        String   @default("WEB_CHAT")
+  status         String   @default("OPEN")
+  lastMessageAt  DateTime @default(now())
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  agent        Agent        @relation(fields: [agentId], references: [id])
+  organization Organization @relation(fields: [organizationId], references: [id])
+  messages     Message[]
+
+  @@index([organizationId, lastMessageAt])
+}
+
+model Message {
+  id             String   @id @default(uuid())
+  conversationId String
+  role           String
+  content        String
+  status         String   @default("DELIVERED")
+  source         String?
+  createdAt      DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
 }
 
 model Task {

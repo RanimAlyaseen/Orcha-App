@@ -27,7 +27,7 @@ The live demo is pre-loaded with a realistic clinic scenario to show what Orcha 
 
 The demo includes 8 patient records, 22 tasks across all agents, real bilingual event logs (Arabic/English), and a live review queue with flagged AI outputs waiting for approval.
 
-Log in as the clinic manager to explore: `manager@orcha.demo` / `password123`
+**Try it:** [chat with the Patient Support Bot](https://orcha-official.vercel.app/chat/featured), ask *"How much is a consultation?"*, then log in as the clinic manager (`manager@orcha.demo` / `password123`) to see that reply waiting in the Review Queue. Approve or edit it and it appears in the visitor's chat.
 
 ---
 
@@ -57,8 +57,10 @@ Filter tasks by status, priority, and agent — full pipeline visibility per age
 
 ## Features
 
-- **Multi-channel agents** — WhatsApp, Voice, Website Chat, Email, Vapi.ai, Custom APIs
-- **Human-in-the-loop review** — flag sensitive outputs for approval before delivery
+- **Live AI agents** — every agent gets a public chat link (and embed code); replies are drafted by Google Gemini from the agent's own instructions, with keyword replies as a fallback when no key is set
+- **Guardrails + human review** — replies about prices, medical advice, promises or personal data (or anything the model is unsure about) are held; a reviewer approves, edits or rejects them and the result is delivered to the visitor
+- **Conversations inbox** — every live chat in one place: take over from the agent, hand back, or close
+- **Multi-channel agents** — WhatsApp, Voice, Website Chat, Email, Vapi.ai, Custom APIs via webhooks
 - **Task management** — create, assign, and track tasks per agent with priority levels and status filters
 - **Customer records** — full CRM with contact history and lifecycle status
 - **Analytics** — real-time charts, event logs, and activity feeds
@@ -74,7 +76,9 @@ Filter tasks by status, priority, and agent — full pipeline visibility per age
 | Backend | Node.js, Express, Prisma ORM |
 | Database | PostgreSQL (prod), SQLite (dev) |
 | Frontend | React 18, Vite, Recharts |
-| Infrastructure | Docker, Nginx, Railway |
+| AI | Google Gemini (`gemini-2.5-flash`, structured JSON output) |
+| Infrastructure | Vercel, Supabase PostgreSQL, Docker, Nginx |
+| Tests | Playwright end-to-end (8 suites) |
 
 ---
 
@@ -97,7 +101,7 @@ Open [http://localhost:8080](http://localhost:8080).
 | Role | Email | Password |
 |---|---|---|
 | Clinic Manager | manager@orcha.demo | password123 |
-| System Admin | admin@orcha.demo | password123 |
+| System Admin (local only) | admin@orcha.demo | password123 |
 
 ---
 
@@ -113,6 +117,8 @@ See `.env.example` for the full list. Key variables:
 | `FRONTEND_URL` | Your frontend URL |
 | `BACKEND_URL` | Your backend URL (used by nginx) |
 | `SMTP_*` | Optional — required for email features |
+| `GEMINI_API_KEY` | Optional — free key from Google AI Studio; enables real AI replies |
+| `GEMINI_MODEL` | Optional — defaults to `gemini-2.5-flash` |
 
 ---
 

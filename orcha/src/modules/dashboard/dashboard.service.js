@@ -4,14 +4,16 @@ async function getSummary(organizationId) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
-  const [connectedAgents, eventsToday, pendingReviews, customers, members] = await Promise.all([
+  const [connectedAgents, eventsToday, pendingReviews, customers, members, openConversations, conversationsToday] = await Promise.all([
     prisma.agent.count({ where: { organizationId, isActive: true, connectionStatus: 'CONNECTED' } }),
     prisma.agentEvent.count({ where: { organizationId, createdAt: { gte: today } } }),
     prisma.reviewItem.count({ where: { organizationId, status: 'PENDING' } }),
     prisma.customer.count({ where: { organizationId } }),
     prisma.membership.count({ where: { organizationId, isActive: true } }),
+    prisma.conversation.count({ where: { organizationId, status: { not: 'CLOSED' } } }),
+    prisma.conversation.count({ where: { organizationId, createdAt: { gte: today } } }),
   ]);
-  return { connectedAgents, eventsToday, pendingReviews, customers, members };
+  return { connectedAgents, eventsToday, pendingReviews, customers, members, openConversations, conversationsToday };
 }
 
 async function getTasksByStatus(organizationId) {

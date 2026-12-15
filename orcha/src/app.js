@@ -69,6 +69,8 @@ app.use('/api/v1/customers',      require('./modules/customers/customers.routes'
 app.use('/api/v1/activity-logs',  require('./modules/activityLogs/activityLogs.routes'));  // Audit trail of events
 app.use('/api/v1/audit-logs',     require('./modules/auditLogs/auditLogs.routes'));  // System-level audit log
 app.use('/api/v1/dashboard',      require('./modules/dashboard/dashboard.routes'));  // Aggregated stats for the dashboard
+app.use('/api/v1/public',         require('./modules/conversations/conversations.routes').publicRouter); // Visitor chat with built-in agents (no login)
+app.use('/api/v1/conversations',  require('./modules/conversations/conversations.routes').teamRouter);   // Team inbox for agent conversations
 app.use('/api/v1',                require('./modules/team/team.routes'));            // Team members & invitations (catch-all at /api/v1)
 app.use('/api/v1',                require('./modules/externalEvents/externalEvents.routes')); // Webhook endpoint for agent event ingestion
 app.use('/api/v1/review-queue',   require('./modules/reviewQueue/reviewQueue.routes'));       // Human review of AI-generated outputs

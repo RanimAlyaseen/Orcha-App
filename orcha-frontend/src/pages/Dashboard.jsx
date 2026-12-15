@@ -4,6 +4,8 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 
 import { dashboardApi } from '../api/dashboardApi';
 import { useFetch } from '../hooks/useFetch';
 import { useAuth } from '../context/AuthContext';
+import { useEffect } from 'react';
+import Icon from '../components/Icon';
 
 const STATUS_COLORS = { TODO: '#6366F1', IN_PROGRESS: '#B7770D', DONE: '#1E4D35', CANCELLED: '#aaa' };
 const EVENT_COLORS = {
@@ -38,10 +40,16 @@ const TooltipStyle = { background: '#fff', border: '1px solid var(--border)', bo
 export default function Dashboard() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { data: summary, loading: sLoading } = useFetch(() => dashboardApi.summary());
+  const { data: summary, loading: sLoading, refetch: refetchSummary } = useFetch(() => dashboardApi.summary());
   const { data: tasksByStatus } = useFetch(() => dashboardApi.tasksByStatus());
   const { data: eventsByType } = useFetch(() => dashboardApi.eventsByType());
-  const { data: recentActivity } = useFetch(() => dashboardApi.recentActivity());
+  const { data: recentActivity, refetch: refetchActivity } = useFetch(() => dashboardApi.recentActivity());
+
+  // Keep the numbers and the activity feed live.
+  useEffect(() => {
+    const t = setInterval(() => { refetchSummary(); refetchActivity(); }, 10000);
+    return () => clearInterval(t);
+  }, [refetchSummary, refetchActivity]);
 
   const taskChartData = tasksByStatus
     ? Object.entries(tasksByStatus).map(([status, count]) => ({ name: status.replace(/_/g, ' '), status, count }))
@@ -52,7 +60,8 @@ export default function Dashboard() {
     : [];
 
   const pendingCount = summary?.pendingReviews ?? 0;
-  const firstName = user?.name?.split(' ')?.[0] || 'there';
+  // Skip titles such as "Dr." so the greeting uses the person's name.
+  const firstName = user?.name?.replace(/^(dr|mr|mrs|ms|prof)\.?\s+/i, '').split(' ')?.[0] || 'there';
   const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
   return (
@@ -62,51 +71,50 @@ export default function Dashboard() {
           <div className="topbar-title">{getGreeting()}, {firstName}</div>
           <div className="topbar-sub">{today}</div>
         </div>
-        <button className="btn btn-primary" onClick={() => navigate('/event-simulator')}>
-          ⚡ Simulate Event
-        </button>
+        <div className="topbar-actions">
+          <a className="btn btn-ghost" href="/chat/featured" target="_blank" rel="noreferrer"><Icon name="external" size={15} /> Open test chat</a>
+          <button className="btn btn-primary" onClick={() => navigate('/conversations')}><Icon name="chat" size={15} /> Conversations</button>
+        </div>
       </div>
 
       <div className="page-body">
-        {sLoading ? (
+        {sLoading && !summary ? (
           <div className="loading"><div className="spinner" /></div>
         ) : (
           <>
-            {/* Stats */}
+            {pendingCount > 0 && (
+              <button className="attention-banner" onClick={() => navigate('/review-queue')}>
+                <Icon name="clock" size={18} />
+                <span><strong>{pendingCount} {pendingCount === 1 ? 'reply is' : 'replies are'} waiting for review.</strong> Visitors are waiting until someone approves, edits or rejects them.</span>
+                <span className="attention-cta">Review now <Icon name="arrowRight" size={14} /></span>
+              </button>
+            )}
+
             <div className="stats-row">
-              <div className="stat-card stat-card--green">
-                <div className="stat-icon">🤖</div>
-                <div className="stat-label">Connected Agents</div>
-                <div className="stat-value">{summary?.connectedAgents ?? 0}</div>
-                <div className="stat-sub">Live &amp; active</div>
-              </div>
-
-              <div className="stat-card stat-card--blue">
-                <div className="stat-icon">⚡</div>
-                <div className="stat-label">Events Today</div>
-                <div className="stat-value">{summary?.eventsToday ?? 0}</div>
-                <div className="stat-sub">Received today</div>
-              </div>
-
-              <div
-                className={`stat-card${pendingCount > 0 ? ' stat-card--amber' : ''}`}
-                style={{ cursor: pendingCount > 0 ? 'pointer' : 'default' }}
-                onClick={() => pendingCount > 0 && navigate('/review-queue')}
-              >
-                <div className="stat-icon">📋</div>
-                <div className="stat-label">Pending Reviews</div>
-                <div className="stat-value">{pendingCount}</div>
-                <div className="stat-sub">
-                  {pendingCount > 0 ? <span style={{ color: 'var(--amber)', fontWeight: 600 }}>Tap to review →</span> : 'All clear'}
-                </div>
-              </div>
-
-              <div className="stat-card">
-                <div className="stat-icon">🤝</div>
-                <div className="stat-label">Team Members</div>
-                <div className="stat-value">{summary?.members ?? 0}</div>
-                <div className="stat-sub">In workspace</div>
-              </div>
+              <button className="stat-tile" onClick={() => navigate('/conversations')}>
+                <span className="stat-tile-icon stat-tile-icon--green"><Icon name="chat" size={18} /></span>
+                <span className="stat-tile-label">Open conversations</span>
+                <span className="stat-tile-value">{summary?.openConversations ?? 0}</span>
+                <span className="stat-tile-sub">{summary?.conversationsToday ?? 0} started today</span>
+              </button>
+              <button className={`stat-tile${pendingCount > 0 ? ' stat-tile--alert' : ''}`} onClick={() => navigate('/review-queue')}>
+                <span className="stat-tile-icon stat-tile-icon--amber"><Icon name="review" size={18} /></span>
+                <span className="stat-tile-label">Waiting for review</span>
+                <span className="stat-tile-value">{pendingCount}</span>
+                <span className="stat-tile-sub">{pendingCount > 0 ? 'Needs a person' : 'All clear'}</span>
+              </button>
+              <button className="stat-tile" onClick={() => navigate('/activity-logs')}>
+                <span className="stat-tile-icon stat-tile-icon--blue"><Icon name="bolt" size={18} /></span>
+                <span className="stat-tile-label">Events today</span>
+                <span className="stat-tile-value">{summary?.eventsToday ?? 0}</span>
+                <span className="stat-tile-sub">Messages, replies and reviews</span>
+              </button>
+              <button className="stat-tile" onClick={() => navigate('/agents')}>
+                <span className="stat-tile-icon stat-tile-icon--purple"><Icon name="agents" size={18} /></span>
+                <span className="stat-tile-label">Active agents</span>
+                <span className="stat-tile-value">{summary?.connectedAgents ?? 0}</span>
+                <span className="stat-tile-sub">{summary?.members ?? 0} team {summary?.members === 1 ? 'member' : 'members'}</span>
+              </button>
             </div>
 
             {/* Charts */}
@@ -123,7 +131,7 @@ export default function Dashboard() {
                         <XAxis dataKey="name" tick={{ fontSize: 9 }} angle={-25} textAnchor="end" interval={0} />
                         <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
                         <Tooltip contentStyle={TooltipStyle} cursor={{ fill: 'var(--bg)' }} />
-                        <Bar dataKey="count" radius={[4, 4, 0, 0]}>
+                        <Bar dataKey="count" radius={[4, 4, 0, 0]} isAnimationActive={false}>
                           {eventChartData.map((entry, i) => (
                             <Cell key={i} fill={EVENT_COLORS[entry.type] || '#C8DDD1'} />
                           ))}
@@ -153,7 +161,7 @@ export default function Dashboard() {
                         <XAxis dataKey="name" tick={{ fontSize: 10 }} angle={-15} textAnchor="end" interval={0} />
                         <YAxis tick={{ fontSize: 11 }} allowDecimals={false} />
                         <Tooltip contentStyle={TooltipStyle} cursor={{ fill: 'var(--bg)' }} />
-                        <Bar dataKey="count" radius={[4, 4, 0, 0]}>
+                        <Bar dataKey="count" radius={[4, 4, 0, 0]} isAnimationActive={false}>
                           {taskChartData.map((entry, i) => (
                             <Cell key={i} fill={STATUS_COLORS[entry.status] || '#C8DDD1'} />
                           ))}

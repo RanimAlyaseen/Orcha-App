@@ -25,7 +25,7 @@
   --shadow:      0 1px 3px rgba(0,0,0,.05), 0 4px 20px rgba(0,0,0,.05);
   --shadow-md:   0 4px 12px rgba(0,0,0,.08), 0 16px 40px rgba(0,0,0,.06);
   --sidebar-w:   252px;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 html, body, #root { height: 100%; }

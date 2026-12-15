@@ -15,12 +15,15 @@ export default defineConfig({
     ['list'],
   ],
   use: {
-    baseURL: process.env.BASE_URL || 'https://orcha-official.up.railway.app',
+    baseURL: process.env.BASE_URL || 'https://orcha-official.vercel.app',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'on-first-retry',
     actionTimeout: 15_000,
     navigationTimeout: 30_000,
+    // PW_CHANNEL=chrome runs the tests in the installed Google Chrome instead of
+    // Playwright's downloaded Chromium.
+    ...(process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {}),
   },
   projects: [
     // Saves localStorage auth tokens for manager and admin accounts

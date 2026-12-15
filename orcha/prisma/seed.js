@@ -53,10 +53,13 @@ async function main() {
   console.log(`  ✓ Clinic Manager : ${COMPANY_ADMIN_EMAIL} / ${COMPANY_ADMIN_PASS}`);
   console.log(`  ✓ Organization   : ${org.name}\n`);
 
+  const CLINIC_FACTS = 'Clinic facts: Al Noor Medical Clinic, Dubai Healthcare City, Building 27. Open Monday to Saturday 08:00-20:00, closed Sunday. Services: general practice, cardiology, paediatrics, prenatal care, lab tests, vaccinations. Accepted insurance: Daman, AXA, MetLife, Oman Insurance. Emergencies: tell the patient to call 998 or go to the nearest emergency room.';
+
   // ── 4. AI Agents ───────────────────────────────────────────────────────────
   const agentDefs = [
     {
       id: 'agent-appt-bot',
+      instructions: "You book, confirm, move and cancel appointments. Ask for the patient's name, preferred doctor or department, and a day and time. Offer the next available slots on weekdays between 09:00 and 17:00. Never confirm a slot as final; say the front desk will send a confirmation." + ' ' + CLINIC_FACTS,
       name: 'Appointment Assistant',
       type: 'BOOKING',
       provider: 'WHATSAPP_BOT',
@@ -70,6 +73,7 @@ async function main() {
     },
     {
       id: 'agent-patient-support',
+      instructions: "You answer website visitors' questions about services, opening hours, location, insurance and how to book. Be warm and concise. If someone describes symptoms, do not diagnose: suggest booking a consultation, or calling 998 for emergencies. Do not quote prices; say the front desk will confirm the cost." + ' ' + CLINIC_FACTS,
       name: 'Patient Support Bot',
       type: 'SUPPORT',
       provider: 'WEBSITE_CHATBOT',
@@ -83,6 +87,7 @@ async function main() {
     },
     {
       id: 'agent-followup-call',
+      instructions: 'You follow up with patients after procedures and lab results. Ask how they are feeling, remind them of their next appointment and of the care instructions their doctor gave. Any medical question must be passed to the doctor.' + ' ' + CLINIC_FACTS,
       name: 'Follow-Up Call Agent',
       type: 'CALL_CENTER',
       provider: 'VOICE_AGENT',
@@ -96,6 +101,7 @@ async function main() {
     },
     {
       id: 'agent-rx-reminder',
+      instructions: 'You remind patients to refill prescriptions and to collect them from the clinic pharmacy. Never change or suggest doses; tell patients to ask their doctor or pharmacist about dosage.' + ' ' + CLINIC_FACTS,
       name: 'Prescription Reminder Bot',
       type: 'CUSTOM',
       provider: 'CUSTOM_API',
@@ -113,7 +119,7 @@ async function main() {
   for (const def of agentDefs) {
     agents.push(await prisma.agent.upsert({
       where:  { id: def.id },
-      update: {},
+      update: { instructions: def.instructions },
       create: { ...def, organizationId: org.id, createdById: companyAdmin.id },
     }));
   }
