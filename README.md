@@ -8,7 +8,7 @@
 
 Orcha gives teams a single control plane for every AI agent they run. Connect agents across WhatsApp, voice, website chat, email, and custom APIs. Every message, task, and AI-generated output flows into one dashboard — with a built-in review queue so humans stay in the loop before anything reaches a customer.
 
-**[→ Live Demo](https://orcha-official.up.railway.app)** &nbsp;·&nbsp; `manager@orcha.demo` / `password123`
+**[→ Live Demo](https://orcha-official.vercel.app)** &nbsp;·&nbsp; `manager@orcha.demo` / `password123`
 
 ---
 

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "cp prisma/schema.postgres.prisma prisma/schema.prisma && npx prisma generate",
+  "functions": {
+    "api/index.js": { "includeFiles": "{src/**,node_modules/swagger-ui-dist/**}", "maxDuration": 30 }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api" }]
+}
