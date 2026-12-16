@@ -120,7 +120,8 @@ async function listPublicMessages(conversationId, visitorToken) {
 
 async function draftReply(agent, conversation) {
   const recent = await prisma.message.findMany({
-    where: { conversationId: conversation.id, status: 'DELIVERED' },
+    // Include drafts waiting for review so the agent knows it already answered.
+    where: { conversationId: conversation.id, status: { in: ['DELIVERED', 'PENDING_REVIEW'] } },
     orderBy: { createdAt: 'desc' },
     take: HISTORY_LIMIT,
   });
@@ -170,6 +171,7 @@ async function sendVisitorMessage(conversationId, visitorToken, content) {
       modelNeedsReview: draft.needsReview,
       modelReason: draft.reason,
       reply: draft.reply,
+      question: text,
     });
 
     const reply = await prisma.message.create({

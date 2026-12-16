@@ -76,7 +76,7 @@ Filter tasks by status, priority, and agent — full pipeline visibility per age
 | Backend | Node.js, Express, Prisma ORM |
 | Database | PostgreSQL (prod), SQLite (dev) |
 | Frontend | React 18, Vite, Recharts |
-| AI | Google Gemini (`gemini-2.5-flash`, structured JSON output) |
+| AI | Google Gemini (`gemini-3.5-flash-lite`, structured JSON output) |
 | Infrastructure | Vercel, Supabase PostgreSQL, Docker, Nginx |
 | Tests | Playwright end-to-end (8 suites) |
 
@@ -118,7 +118,7 @@ See `.env.example` for the full list. Key variables:
 | `BACKEND_URL` | Your backend URL (used by nginx) |
 | `SMTP_*` | Optional — required for email features |
 | `GEMINI_API_KEY` | Optional — free key from Google AI Studio; enables real AI replies |
-| `GEMINI_MODEL` | Optional — defaults to `gemini-2.5-flash` |
+| `GEMINI_MODEL` | Optional — defaults to `gemini-3.5-flash-lite` |
 
 ---
 

@@ -8,7 +8,7 @@ const API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const TIMEOUT_MS = 20_000;
 
 const isConfigured = () => Boolean(process.env.GEMINI_API_KEY);
-const modelName = () => process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const modelName = () => process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
 function buildSystemPrompt(agent, organizationName) {
   return [
@@ -17,7 +17,7 @@ function buildSystemPrompt(agent, organizationName) {
     agent.instructions ? `Instructions from your team:\n${agent.instructions}` : null,
     `Reply in ${agent.language || 'English'} unless the customer clearly writes in another language; then match their language.`,
     'Keep replies short and friendly (at most 4 sentences). Never invent prices, medical diagnoses, legal advice, refunds or promises you cannot verify.',
-    'Set needs_review to true when the reply mentions prices, payments, refunds, medical or legal advice, personal data, complaints, or anything you are unsure about. Give a short reason.',
+    'Set needs_review to true when the reply states a price or amount, discusses payments or refunds, gives medical or legal advice (such as what a symptom might mean or what medicine or dose to take), handles personal data or a complaint, or when you are unsure. Do not set it when you only decline, say the team will confirm something, or suggest booking a consultation. Give a short reason.',
   ].filter(Boolean).join('\n\n');
 }
 
@@ -50,7 +50,8 @@ async function generateReply(agent, organizationName, history) {
         required: ['reply', 'needs_review'],
       },
       // Flash models "think" by default; replies here are short, so skip it for speed.
-      thinkingConfig: { thinkingBudget: 0 },
+      // Older 2.5 models accept a thinking budget; newer ones manage it themselves.
+      ...(modelName().startsWith('gemini-2.5') ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
     },
   };
 
