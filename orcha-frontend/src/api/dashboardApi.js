@@ -3,6 +3,7 @@ import client from './client';
 
 export const dashboardApi = {
   summary: () => client.get('/dashboard/summary'),
+  analytics: (days = 14) => client.get('/dashboard/analytics', { params: { days } }),
   tasksByStatus: () => client.get('/dashboard/tasks-by-status'),
   eventsByType: () => client.get('/dashboard/events-by-type'),
   agentsByChannel: () => client.get('/dashboard/agents-by-channel'),
