@@ -1,12 +1,22 @@
 // Agents page — lists all connected AI agents and lets users add or manage them
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { agentApi } from '../api/agentApi';
 import { useFetch } from '../hooks/useFetch';
 import StatusBadge from '../components/StatusBadge';
 import Pagination from '../components/Pagination';
 import Modal from '../components/Modal';
 import ErrorBox from '../components/ErrorBox';
+import Icon from '../components/Icon';
+import { dashboardApi } from '../api/dashboardApi';
+
+const CHANNEL_ICON = { 'Website Chat': 'chat', WhatsApp: 'chat', Messenger: 'chat', Voice: 'user', Email: 'inbox', SMS: 'send', 'Custom API': 'bolt' };
+function timeAgo(d) {
+  const m = Math.round((Date.now() - new Date(d)) / 60000);
+  if (m < 60) return `${Math.max(1, m)}m ago`;
+  if (m < 1440) return `${Math.round(m / 60)}h ago`;
+  return `${Math.round(m / 1440)}d ago`;
+}
 
 const INIT = {
   name: '', type: 'SUPPORT', provider: 'WEBSITE_CHATBOT', channel: 'Website Chat',
@@ -26,13 +36,7 @@ const PROVIDER_OPTIONS = [
 
 const CHANNEL_OPTIONS = ['WhatsApp', 'Messenger', 'Website Chat', 'Voice', 'Email', 'Custom API', 'Demo', 'Other'];
 
-const PROVIDER_ICONS = {
-  WHATSAPP_BOT: '💬', MESSENGER_BOT: '📱', WEBSITE_CHATBOT: '🌐',
-  VOICE_AGENT: '📞', EMAIL_BOT: '📧', CUSTOM_API: '⚙️', DEMO_CHANNEL: '🎮', OTHER: '🤖',
-};
-
 export default function Agents() {
-  const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState(INIT);
@@ -67,7 +71,9 @@ export default function Agents() {
     }
   };
 
-  const formatDate = (d) => d ? new Date(d).toLocaleString() : 'Never';
+  // Per-agent performance for the cards.
+  const { data: analytics } = useFetch(() => dashboardApi.analytics(30));
+  const stats = Object.fromEntries((analytics?.agents || []).map(a => [a.id, a]));
 
   return (
     <>
@@ -85,30 +91,44 @@ export default function Agents() {
         ) : (
           <>
             <div className="agent-grid">
-              {agents?.map(agent => (
-                <div key={agent.id} className="agent-card" onClick={() => navigate(`/agents/${agent.id}`)}>
-                  <div className="agent-card-top">
-                    <div className="agent-avatar">{PROVIDER_ICONS[agent.provider] || '🤖'}</div>
-                    <StatusBadge value={agent.connectionStatus} />
-                  </div>
-                  <div className="agent-name">{agent.name}</div>
-                  <div className="agent-role">{agent.channel || agent.type}</div>
-                  <div className="agent-dept" style={{ fontSize: 12, color: 'var(--light)', marginTop: 2 }}>
-                    Last event: {formatDate(agent.lastEventAt)}
-                  </div>
-                  <div className="agent-footer">
-                    <div className="agent-stat">
-                      <div className="agent-stat-num">{agent._count?.agentEvents ?? 0}</div>
-                      <div className="agent-stat-label">Events</div>
+              {agents?.map(agent => {
+                const st = stats[agent.id];
+                const rate = st?.automationRate;
+                return (
+                  <Link key={agent.id} className="agent-card" to={`/agents/${agent.id}`}>
+                    <div className="agent-card-head">
+                      <span className="agent-card-avatar">{agent.name.split(' ').map(w => w[0]).join('').slice(0, 2)}</span>
+                      <div className="agent-card-titles">
+                        <div className="agent-name">{agent.name}</div>
+                        <div className="agent-role">
+                          <Icon name={CHANNEL_ICON[agent.channel] || 'agents'} size={13} /> {agent.channel || agent.type}
+                          {agent.language ? <span className="dot-sep">{agent.language}</span> : null}
+                        </div>
+                      </div>
+                      <StatusBadge value={agent.connectionStatus} />
                     </div>
-                    <div className="agent-stat">
-                      <div className="agent-stat-num">{agent._count?.reviewItems ?? 0}</div>
-                      <div className="agent-stat-label">Reviews</div>
+                    {agent.description && <p className="agent-card-desc">{agent.description}</p>}
+                    <div className="agent-card-tags">
+                      {agent.reviewRequired
+                        ? <span className="pill pill--amber"><Icon name="review" size={11} /> Reviews every reply</span>
+                        : <span className="pill pill--green"><Icon name="shield" size={11} /> Guardrails on</span>}
+                      <span className="pill pill--grey"><Icon name="clock" size={11} /> {agent.lastEventAt ? `Active ${timeAgo(agent.lastEventAt)}` : 'No activity yet'}</span>
                     </div>
-                    <span style={{ fontSize: 12, color: 'var(--green)', fontWeight: 600 }}>View →</span>
-                  </div>
-                </div>
-              ))}
+                    <div className="agent-card-stats">
+                      <div><strong>{st?.conversations ?? 0}</strong><span>Conversations</span></div>
+                      <div><strong>{st?.replies ?? 0}</strong><span>Replies</span></div>
+                      <div>
+                        <strong>{rate === null || rate === undefined ? '—' : `${Math.round(rate * 100)}%`}</strong>
+                        <span>Automatic</span>
+                      </div>
+                    </div>
+                    <div className="agent-card-foot">
+                      <span>Last 30 days</span>
+                      <span className="agent-card-open">Open <Icon name="arrowRight" size={13} /></span>
+                    </div>
+                  </Link>
+                );
+              })}
               {agents?.length === 0 && (
                 <div className="empty" style={{ gridColumn: '1/-1' }}>No agents connected yet. Click "Connect Agent" to register your first external agent.</div>
               )}

@@ -71,8 +71,8 @@ export default function Team() {
                 <tbody>
                   {members?.map(m => (
                     <tr key={m.id}>
-                      <td><div style={{ fontWeight: 600 }}>{m.user?.name || '—'}</div></td>
-                      <td style={{ fontSize: 12 }}>{m.user?.email}</td>
+                      <td><div className="cell-entity"><span className="entity-avatar entity-avatar--round">{(m.user?.name || '?').split(' ').map(w => w[0]).join('').slice(0, 2)}</span><strong>{m.user?.name || '—'}{m.user?.id === user?.id && <small>You</small>}</strong></div></td>
+                      <td className="muted">{m.user?.email}</td>
                       <td>
                         {m.user?.id === user?.id ? (
                           <StatusBadge value={m.role} />
@@ -84,10 +84,10 @@ export default function Team() {
                           </select>
                         )}
                       </td>
-                      <td style={{ fontSize: 12 }}>{fmt(m.createdAt)}</td>
+                      <td className="cell-nowrap muted">{fmt(m.createdAt)}</td>
                       <td>
                         {m.user?.id !== user?.id && (
-                          <button className="btn btn-ghost btn-sm" onClick={() => handleRemove(m.id)} style={{ color: 'var(--red)', borderColor: 'var(--red)' }}>Remove</button>
+                          <button className="btn btn-danger btn-sm" onClick={() => handleRemove(m.id)}>Remove</button>
                         )}
                       </td>
                     </tr>

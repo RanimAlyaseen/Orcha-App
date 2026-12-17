@@ -64,6 +64,7 @@ export default function Sidebar({ isOpen, onClose }) {
             <SidebarLink to="/review-queue" icon="review" label="Review Queue" onClick={onClose} count={counts.pendingReviews} countTone="amber" />
             <SidebarLink to="/agents" icon="agents" label="Agents" onClick={onClose} />
             <SidebarLink to="/tasks" icon="tasks" label="Tasks" onClick={onClose} />
+            <SidebarLink to="/customers" icon="user" label="Customers" onClick={onClose} />
 
             <div className="sidebar-section">Tools</div>
             <SidebarLink to="/event-simulator" icon="bolt" label="Webhook Simulator" onClick={onClose} />

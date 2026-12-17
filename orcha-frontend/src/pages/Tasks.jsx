@@ -99,46 +99,20 @@ export default function Tasks() {
         <ErrorBox message={error} onRetry={refetch} />
 
         {/* ── Filters ── */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16, flexWrap: 'wrap' }}>
-          {/* Status tabs */}
-          <div style={{ display: 'flex', gap: 6, background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, padding: 4 }}>
+        <div className="filter-bar">
+          <div className="seg seg--inline" role="group" aria-label="Status">
             {STATUS_TABS.map(tab => (
-              <button
-                key={tab.value}
-                onClick={() => changeTab(tab.value)}
-                style={{
-                  padding: '5px 14px',
-                  borderRadius: 6,
-                  border: 'none',
-                  cursor: 'pointer',
-                  fontSize: 13,
-                  fontWeight: statusFilter === tab.value ? 600 : 400,
-                  background: statusFilter === tab.value ? 'var(--primary)' : 'transparent',
-                  color: statusFilter === tab.value ? '#fff' : 'var(--text)',
-                  transition: 'all 0.15s',
-                }}
-              >
+              <button key={tab.value} onClick={() => changeTab(tab.value)}
+                className={`seg-btn${statusFilter === tab.value ? ' active' : ''}`}>
                 {tab.label}
               </button>
             ))}
           </div>
-
-          {/* Priority dropdown */}
-          <select
-            value={priorityFilter}
-            onChange={e => changePriority(e.target.value)}
-            style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13, cursor: 'pointer' }}
-          >
+          <select className="filter-select" value={priorityFilter} onChange={e => changePriority(e.target.value)} aria-label="Priority">
             {PRIORITY_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
-
-          {/* Agent dropdown */}
           {agents?.length > 0 && (
-            <select
-              value={agentFilter}
-              onChange={e => changeAgent(e.target.value)}
-              style={{ padding: '6px 12px', borderRadius: 8, border: '1px solid var(--border)', background: 'var(--surface)', color: 'var(--text)', fontSize: 13, cursor: 'pointer' }}
-            >
+            <select className="filter-select" value={agentFilter} onChange={e => changeAgent(e.target.value)} aria-label="Agent">
               <option value="">All Agents</option>
               {agents.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
             </select>
@@ -160,11 +134,11 @@ export default function Tasks() {
                   <tbody>
                     {tasks?.map(task => (
                       <tr key={task.id}>
-                        <td>
-                          <div style={{ fontWeight: 600 }}>{task.title}</div>
-                          {task.description && <div style={{ fontSize: 11, color: 'var(--light)' }}>{task.description}</div>}
+                        <td className="cell-title">
+                          <div className="cell-title-main">{task.title}</div>
+                          {task.description && <div className="cell-title-sub">{task.description}</div>}
                         </td>
-                        <td style={{ fontSize: 12 }}>{task.agent?.name || '—'}</td>
+                        <td className="cell-nowrap">{task.agent?.name || <span className="muted">Unassigned</span>}</td>
                         <td>
                           <select
                             value={task.status}
@@ -178,7 +152,7 @@ export default function Tasks() {
                           </select>
                         </td>
                         <td><StatusBadge value={task.priority} /></td>
-                        <td style={{ fontSize: 12 }}>{fmt(task.createdAt)}</td>
+                        <td className="cell-nowrap muted">{fmt(task.createdAt)}</td>
                       </tr>
                     ))}
                   </tbody>

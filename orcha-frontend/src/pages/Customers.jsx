@@ -59,13 +59,13 @@ export default function Customers() {
             <>
               <div className="table-wrap">
                 <table>
-                  <thead><tr><th>Name</th><th>Company</th><th>Email</th><th>Status</th></tr></thead>
+                  <thead><tr><th>Name</th><th>Type</th><th>Contact</th><th>Status</th></tr></thead>
                   <tbody>
                     {customers?.map(c => (
-                      <tr key={c.id} onClick={() => navigate(`/customers/${c.id}`)} style={{ cursor: 'pointer' }}>
-                        <td><div style={{ fontWeight: 600 }}>{c.name}</div></td>
-                        <td>{c.company || '—'}</td>
-                        <td style={{ fontSize: 12 }}>{c.email || '—'}</td>
+                      <tr key={c.id} onClick={() => navigate(`/customers/${c.id}`)} className="row-link">
+                        <td><div className="cell-entity"><span className="entity-avatar entity-avatar--round">{c.name.split(' ').map(w => w[0]).join('').slice(0, 2)}</span><strong>{c.name}</strong></div></td>
+                        <td>{c.company || <span className="muted">—</span>}</td>
+                        <td><div className="cell-stack"><span>{c.email || '—'}</span>{c.phone && <small>{c.phone}</small>}</div></td>
                         <td><StatusBadge value={c.status} /></td>
                       </tr>
                     ))}
