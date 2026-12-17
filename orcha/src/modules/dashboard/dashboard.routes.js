@@ -6,6 +6,7 @@ const { resolveOrg } = require('../../middleware/authorize');
 const router = Router();
 router.use(authenticate, resolveOrg);
 router.get('/summary', ctrl.summary);
+router.get('/analytics', ctrl.analytics);
 router.get('/tasks-by-status', ctrl.tasksByStatus);
 router.get('/events-by-type', ctrl.eventsByType);
 router.get('/agents-by-channel', ctrl.agentsByChannel);

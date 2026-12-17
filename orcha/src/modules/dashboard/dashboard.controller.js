@@ -8,4 +8,6 @@ const agentsByChannel = async (req, res, next) => { try { sendSuccess(res, await
 const agentsByType = async (req, res, next) => { try { sendSuccess(res, await svc.getAgentsByType(req.organizationId)); } catch (e) { next(e); } };
 const recentActivity = async (req, res, next) => { try { sendSuccess(res, await svc.getRecentActivity(req.organizationId)); } catch (e) { next(e); } };
 
-module.exports = { summary, tasksByStatus, eventsByType, agentsByChannel, agentsByType, recentActivity };
+const analytics = async (req, res, next) => { try { sendSuccess(res, await svc.getAnalytics(req.organizationId, req.query.days)); } catch (e) { next(e); } };
+
+module.exports = { analytics, summary, tasksByStatus, eventsByType, agentsByChannel, agentsByType, recentActivity };
