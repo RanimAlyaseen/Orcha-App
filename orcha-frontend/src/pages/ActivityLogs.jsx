@@ -4,20 +4,9 @@ import { activityApi } from '../api/activityApi';
 import { useFetch } from '../hooks/useFetch';
 import Pagination from '../components/Pagination';
 import ErrorBox from '../components/ErrorBox';
+import ActivityFeed from '../components/ActivityFeed';
 
 function fmtT(d) { return new Date(d).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); }
-
-const EVENT_BADGE_CLASS = {
-  MESSAGE_RECEIVED: 'log-event log-event-green',
-  MESSAGE_SENT: 'log-event log-event-green',
-  TASK_STARTED: 'log-event log-event-blue',
-  TASK_COMPLETED: 'log-event log-event-green',
-  TASK_FAILED: 'log-event log-event-red',
-  OUTPUT_GENERATED: 'log-event log-event-purple',
-  ERROR: 'log-event log-event-red',
-  STATUS_CHANGED: 'log-event log-event-amber',
-  CUSTOM: 'log-event log-event-gray',
-};
 
 const ACTION_BADGE_CLASS = {
   CREATE: 'log-event log-event-green',
@@ -82,25 +71,7 @@ export default function ActivityLogs() {
               <div className="empty">No activity recorded yet.</div>
             ) : (
               <>
-                <div className="log-list">
-                  {logs?.map(log => (
-                    <div key={log.id} className="log-item">
-                      <div className={`log-dot${log.eventType === 'ERROR' || log.eventType === 'TASK_FAILED' ? ' log-dot-error' : log.eventType === 'STATUS_CHANGED' ? ' log-dot-status' : ''}`} style={{ marginTop: 6 }} />
-                      <div style={{ flex: 1 }}>
-                        <span className={EVENT_BADGE_CLASS[log.eventType] || 'log-event log-event-gray'}>
-                          {log.eventType}
-                        </span>
-                        {log.agent && (
-                          <span style={{ marginLeft: 8, fontSize: 11, color: 'var(--green)', fontWeight: 600 }}>
-                            {log.agent.name}
-                          </span>
-                        )}
-                        <div className="log-message">{log.message}</div>
-                        <div className="log-time">{fmtT(log.createdAt)}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <ActivityFeed logs={logs} showType />
                 <Pagination meta={meta} page={page} onPage={setPage} />
               </>
             )}

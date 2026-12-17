@@ -8,6 +8,8 @@ import StatusBadge from '../components/StatusBadge';
 import Pagination from '../components/Pagination';
 import Modal from '../components/Modal';
 import AgentLiveChat from '../components/AgentLiveChat';
+import ActivityFeed from '../components/ActivityFeed';
+import { dashboardApi } from '../api/dashboardApi';
 
 function fmt(d) { return new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); }
 function fmtT(d) { return new Date(d).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); }
@@ -213,6 +215,9 @@ export default function AgentDetail() {
   const { data: events, meta: eMeta, loading: eLoading } = useFetch(() => agentApi.getEvents(id, eventsPage), [id, eventsPage]);
   const { data: allEvents } = useFetch(() => agentApi.getEvents(id, 1, 100), [id]);
   const { data: allTasks } = useFetch(() => agentApi.getTasks(id, 1, 100), [id]);
+  // Last 30 days of chat performance for the header.
+  const { data: analytics } = useFetch(() => dashboardApi.analytics(30), [id]);
+  const perf = analytics?.agents?.find(a => a.id === id);
   const { data: integration, loading: iLoading } = useFetch(() => agentApi.getIntegration(id), [id]);
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
@@ -286,12 +291,12 @@ export default function AgentDetail() {
           </div>
           <div className="detail-stats">
             <div className="detail-stat">
-              <div className="detail-stat-num">{agent._count?.agentEvents ?? '—'}</div>
-              <div className="detail-stat-lbl">Events</div>
+              <div className="detail-stat-num">{perf?.conversations ?? '—'}</div>
+              <div className="detail-stat-lbl">Conversations</div>
             </div>
             <div className="detail-stat">
-              <div className="detail-stat-num">{agent._count?.reviewItems ?? '—'}</div>
-              <div className="detail-stat-lbl">Reviews</div>
+              <div className="detail-stat-num">{perf?.automationRate == null ? '—' : `${Math.round(perf.automationRate * 100)}%`}</div>
+              <div className="detail-stat-lbl">Automatic</div>
             </div>
             <div className="detail-stat">
               <div className="detail-stat-num">{tMeta?.total ?? '—'}</div>
@@ -302,10 +307,10 @@ export default function AgentDetail() {
 
         <AgentLiveChat agent={agent} />
 
-        <div style={{ display: 'flex', gap: 4, marginBottom: 16, flexWrap: 'wrap' }}>
+        <div className="tabs" role="tablist">
           {TABS.map(t => (
-            <button key={t.id} onClick={() => setTab(t.id)} className="btn"
-              style={{ background: tab === t.id ? 'var(--green)' : 'var(--white)', color: tab === t.id ? '#fff' : 'var(--mid)', border: '1px solid', borderColor: tab === t.id ? 'var(--green)' : 'var(--border)' }}>
+            <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
+              className={`tab${tab === t.id ? ' active' : ''}`}>
               {t.label}
             </button>
           ))}
@@ -385,18 +390,7 @@ export default function AgentDetail() {
             </div>
             {lLoading ? <div className="loading"><div className="spinner" /></div> : logs?.length === 0 ? <div className="empty">No activity yet.</div> : (
               <>
-                <div className="log-list">
-                  {logs?.map(log => (
-                    <div key={log.id} className="log-item">
-                      <div className={`log-dot${log.eventType === 'ERROR' ? ' log-dot-error' : ''}`} style={{ marginTop: 6 }} />
-                      <div style={{ flex: 1 }}>
-                        <span className="log-event">{log.eventType}</span>
-                        <div className="log-message">{log.message}</div>
-                        <div className="log-time">{fmtT(log.createdAt)}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <ActivityFeed logs={logs} showAgent={false} showType />
                 <Pagination meta={lMeta} page={logPage} onPage={setLogPage} />
               </>
             )}
