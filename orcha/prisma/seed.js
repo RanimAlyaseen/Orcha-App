@@ -156,7 +156,9 @@ async function main() {
     { name: 'Sara Al-Farsi',      email: 'sara.f@email.com',     phone: '+971-56-890-1234', company: 'Regular Patient',  status: 'CHURNED',  notes: 'Transferred to another clinic. Discharge summary sent.' },
   ];
   for (const def of customerDefs) {
-    await prisma.customer.create({ data: { ...def, organizationId: org.id, createdById: companyAdmin.id } });
+    // Skip patients already present so re-running the seed adds no duplicates.
+    const exists = await prisma.customer.findFirst({ where: { organizationId: org.id, email: def.email } });
+    if (!exists) await prisma.customer.create({ data: { ...def, organizationId: org.id, createdById: companyAdmin.id } });
   }
   console.log(`  ✓ ${customerDefs.length} patients seeded`);
 
